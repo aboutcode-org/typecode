@@ -20,6 +20,7 @@ from pdfminer.pdfparser import PDFSyntaxError
 from pdfminer.psparser import PSSyntaxError
 from pdfminer.pdfdocument import PDFEncryptionError
 from pdfminer.pdftypes import PDFException
+from pure_magic_rs import MagicDb
 
 from commoncode import filetype
 from commoncode import fileutils
@@ -119,6 +120,9 @@ def get_type(location):
         t = Type(abs_loc)
         _registry[abs_loc] = t
         return t
+
+
+magic_db = MagicDb()
 
 
 # TODO: simplify code using a cached property decorator
@@ -314,7 +318,8 @@ class Type(object):
         if self._filetype_file is None:
             self._filetype_file = ""
             if self.is_file is True:
-                self._filetype_file = magic2.file_type(self.location)
+                detected_file_type = magic_db.best_magic_file(self.location)
+                self._filetype_file = detected_file_type.message
         return self._filetype_file
 
     @property
@@ -325,7 +330,8 @@ class Type(object):
         if self._mimetype_file is None:
             self._mimetype_file = ""
             if self.is_file is True:
-                self._mimetype_file = magic2.mime_type(self.location)
+                detected_file_type = magic_db.best_magic_file(self.location)
+                self._mimetype_file = detected_file_type.mime_type
         return self._mimetype_file
 
     @property
