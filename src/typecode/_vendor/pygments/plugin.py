@@ -35,19 +35,24 @@
     :copyright: Copyright 2006-2021 by the Pygments team, see AUTHORS.
     :license: BSD, see LICENSE for details.
 """
+import functools
+
 LEXER_ENTRY_POINT = 'pygments.lexers'
 FORMATTER_ENTRY_POINT = 'pygments.formatters'
 STYLE_ENTRY_POINT = 'pygments.styles'
 FILTER_ENTRY_POINT = 'pygments.filters'
 
 
+# Reading the entry points scans every installed distribution, and the lexer
+# lookup runs for each file.
+@functools.cache
 def iter_entry_points(group_name):
     try:
         import importlib.metadata
     except (ImportError, IOError):
-        return []
+        return ()
 
-    return importlib.metadata.entry_points(group=group_name)
+    return tuple(importlib.metadata.entry_points(group=group_name))
 
 
 def find_plugin_lexers():
