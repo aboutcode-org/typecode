@@ -8,6 +8,7 @@
 #
 
 import os
+from unittest import mock
 from unittest.case import expectedFailure
 from unittest.case import skipIf
 
@@ -20,6 +21,7 @@ from commoncode.system import on_windows
 
 from typecode.contenttype import get_filetype
 from typecode.contenttype import get_pygments_lexer
+from typecode.contenttype import get_text_file_start
 from typecode.contenttype import get_type
 
 from filetype_test_utils import is_arm_architecture
@@ -411,3 +413,21 @@ class TestContentTypeComplex(FileBasedTesting):
     def test_is_binary_on_binary_data_without_a_known_format(self):
         test_file = self.get_test_loc("filetest/data/mysql-arch")
         assert is_binary(test_file)
+
+    def test_get_text_file_start_falls_back_to_bytes(self):
+        test_file = self.get_temp_file()
+        with open(test_file, "wb") as f:
+            f.write(b"caf\xe9 au lait")
+        content = get_text_file_start(test_file)
+        # The encoding of the non-UTF-8 byte is guessed, so only check the rest.
+        assert content.startswith("caf")
+        assert content.endswith(" au lait")
+
+    def test_get_text_file_start_returns_none_for_a_missing_file(self):
+        assert get_text_file_start(self.get_temp_file()) is None
+
+    def test_get_text_file_start_does_not_swallow_keyboard_interrupt(self):
+        test_file = self.get_test_loc("contenttype/code/c/c_code.c")
+        with mock.patch("typecode.contenttype.io.open", side_effect=KeyboardInterrupt):
+            with pytest.raises(KeyboardInterrupt):
+                get_text_file_start(test_file)
