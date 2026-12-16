@@ -28,9 +28,9 @@ CLI_ARGS=$1
 ################################
 
 # Requirement arguments passed to pip and used by default or with --dev.
-REQUIREMENTS="--editable . --constraint requirements.txt"
-DEV_REQUIREMENTS="--editable .[dev,full] --constraint requirements.txt --constraint requirements-dev.txt"
-DEV_SYSTEM_REQUIREMENTS="--editable .[dev,system_provided] --constraint requirements.txt --constraint requirements-dev.txt"
+REQUIREMENTS="--editable ."
+DEV_REQUIREMENTS="--editable .[dev,full]"
+DEV_SYSTEM_REQUIREMENTS="--editable .[dev,system_provided]"
 
 # where we create a virtualenv
 VIRTUALENV_DIR=venv
