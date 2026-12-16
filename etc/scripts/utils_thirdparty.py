@@ -115,14 +115,14 @@ TRACE_DEEP = False
 TRACE_ULTRA_DEEP = False
 
 # Supported environments
-PYTHON_VERSIONS = "310", "311", "312", "313", "314"
+PYTHON_VERSIONS = "311", "312", "313", "314", "315"
 
 PYTHON_DOT_VERSIONS_BY_VER = {
-    "310": "3.10",
     "311": "3.11",
     "312": "3.12",
     "313": "3.13",
     "314": "3.14",
+    "315": "3.15",
 }
 
 
@@ -134,11 +134,11 @@ def get_python_dot_version(version):
 
 
 ABIS_BY_PYTHON_VERSION = {
-    "310": ["cp310", "cp310m", "abi3"],
     "311": ["cp311", "cp311m", "abi3"],
     "312": ["cp312", "cp312m", "abi3"],
     "313": ["cp313", "cp313m", "abi3"],
     "314": ["cp314", "cp314m", "abi3"],
+    "315": ["cp315", "cp315m", "abi3"],
 }
 
 PLATFORMS_BY_OS = {
