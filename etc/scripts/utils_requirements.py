@@ -54,12 +54,11 @@ def get_required_name_version(requirement, with_unpinned=False):
     >>> assert get_required_name_version("fooA==1.2.3.DEV1") == ("fooa", "1.2.3.dev1")
     >>> assert get_required_name_version("foo==1.2.3", with_unpinned=False) == ("foo", "1.2.3")
     >>> assert get_required_name_version("foo", with_unpinned=True) == ("foo", "")
-    >>> expected = ("foo", ""), get_required_name_version("foo>=1.2")
-    >>> assert get_required_name_version("foo>=1.2", with_unpinned=True) == expected
-    >>> try:
-    ...   assert not get_required_name_version("foo", with_unpinned=False)
-    ... except Exception as e:
-    ...   assert "Requirement version must be pinned" in str(e)
+    >>> assert get_required_name_version("foo>=1.2", with_unpinned=True) == ("foo", "")
+    >>> get_required_name_version("foo>=1.2", with_unpinned=False)
+    Traceback (most recent call last):
+    ...
+    ValueError: Requirement version must be pinned: foo>=1.2
     """
     requirement = requirement and "".join(requirement.lower().split())
     if not requirement:
@@ -106,7 +105,7 @@ def split_req(req):
     if not req:
         raise ValueError("req is required")
     # do not allow multiple constraints and tags
-    if not any(c in req for c in ",;"):
+    if any(c in req for c in ",;"):
         raise Exception(f"complex requirements with : or ; not supported: {req}")
     req = "".join(req.split())
     if not any(c in req for c in comparators):
