@@ -8,9 +8,7 @@
 # See https://aboutcode.org for more information about nexB OSS projects.
 #
 
-import os
 import re
-import subprocess
 
 """
 Utilities to manage requirements files and call pip.
@@ -76,51 +74,6 @@ def get_required_name_version(requirement, with_unpinned=False):
         if not is_pinned and version:
             raise ValueError(f"Requirement version must be pinned: {requirement}")
     return name, version
-
-
-def lock_requirements(requirements_file="requirements.txt", site_packages_dir=None):
-    """
-    Freeze and lock current installed requirements and save this to the
-    `requirements_file` requirements file.
-    """
-    with open(requirements_file, "w") as fo:
-        fo.write(get_installed_reqs(site_packages_dir=site_packages_dir))
-
-
-def lock_dev_requirements(
-    dev_requirements_file="requirements-dev.txt",
-    main_requirements_file="requirements.txt",
-    site_packages_dir=None,
-):
-    """
-    Freeze and lock current installed development-only requirements and save
-    this to the `dev_requirements_file` requirements file. Development-only is
-    achieved by subtracting requirements from the `main_requirements_file`
-    requirements file from the current requirements using package names (and
-    ignoring versions).
-    """
-    main_names = {n for n, _v in load_requirements(main_requirements_file)}
-    all_reqs = get_installed_reqs(site_packages_dir=site_packages_dir)
-    all_req_lines = all_reqs.splitlines(False)
-    all_req_nvs = get_required_name_versions(all_req_lines)
-    dev_only_req_nvs = {n: v for n, v in all_req_nvs if n not in main_names}
-
-    new_reqs = "\n".join(f"{n}=={v}" for n, v in sorted(dev_only_req_nvs.items()))
-    with open(dev_requirements_file, "w") as fo:
-        fo.write(new_reqs)
-
-
-def get_installed_reqs(site_packages_dir):
-    """
-    Return the installed pip requirements as text found in `site_packages_dir`
-    as a text.
-    """
-    if not os.path.exists(site_packages_dir):
-        raise Exception(f"site_packages directory: {site_packages_dir!r} does not exists")
-    # Also include these packages in the output with --all: wheel, distribute,
-    # setuptools, pip
-    args = ["pip", "freeze", "--exclude-editable", "--all", "--path", site_packages_dir]
-    return subprocess.check_output(args, encoding="utf-8")  # noqa: S603
 
 
 comparators = (
