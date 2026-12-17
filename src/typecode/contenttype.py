@@ -940,17 +940,14 @@ def get_text_file_start(location, length=4096):
     Return a unicode string with up the first "length" characters from the text
     file at location.
     """
-    content = None
     # read the first 4K of the file
     try:
         with io.open(location, "r") as f:
-            content = f.read(length)
-    except:
+            return f.read(length)
+    except Exception:
         # try again as bytes and force unicode
-        with open(location, "rb") as f:
-            content = text.as_unicode(f.read(length))
-    finally:
-        return content
+        with contextlib.suppress(Exception), open(location, "rb") as f:
+            return text.as_unicode(f.read(length))
 
 
 def get_filetype(location):

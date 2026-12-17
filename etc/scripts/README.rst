@@ -11,69 +11,14 @@ Thirdparty packages management scripts
 Pre-requisites
 --------------
 
-* There are two run "modes":
+* The tools here can run either in their own isolated virtualenv or in the
+  main configured development virtualenv. These requirements need to be
+  installed::
 
-  * To generate or update pip requirement files, you need to start with a clean
-    virtualenv as instructed below (This is to avoid injecting requirements
-    specific to the tools used here in the main requirements).
-
-  * For other usages, the tools here can run either in their own isolated
-    virtualenv or in the the main configured development virtualenv.
-    These requireements need to be installed::
-
-        pip install --requirement etc/scripts/requirements.txt
+      pip install --requirement etc/scripts/requirements.txt
 
 TODO: we need to pin the versions of these tools
 
-
-
-Generate or update pip requirement files
-----------------------------------------
-
-Scripts
-~~~~~~~
-
-**gen_requirements.py**: create/update requirements files from currently
-  installed requirements.
-
-**gen_requirements_dev.py** does the same but can subtract the main requirements
-  to get extra requirements used in only development.
-
-
-Usage
-~~~~~
-
-The sequence of commands to run are:
-
-
-* Start with these to generate the main pip requirements file::
-
-    ./configure --clean
-    ./configure
-    python etc/scripts/gen_requirements.py --site-packages-dir <path to site-packages dir>
-
-* You can optionally install or update extra main requirements after the
-  ./configure step such that these are included in the generated main requirements.
-
-* Optionally, generate a development pip requirements file by running these::
-
-    ./configure --clean
-    ./configure --dev
-    python etc/scripts/gen_requirements_dev.py --site-packages-dir <path to site-packages dir>
-
-* You can optionally install or update extra dev requirements after the
-  ./configure step such that these are included in the generated dev
-  requirements.
-
-Notes: we generate development requirements after the main as this step requires
-the main requirements.txt to be up-to-date first. See **gen_requirements.py and
-gen_requirements_dev.py** --help for details.
-
-Note: this does NOT hash requirements for now.
-
-Note: Be aware that if you are using "conditional" requirements (e.g. only for
-OS or Python versions) in setup.py/setp.cfg/requirements.txt as these are NOT
-yet supported.
 
 
 Populate a thirdparty directory with wheels, sources, .ABOUT and license files
