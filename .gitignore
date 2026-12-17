@@ -80,5 +80,6 @@ tcl
 !/tests/typecode/data/contenttype/compiled/linux/*
 !/tests/typecode/data/contenttype/compiled/win/*
 !/tests/typecode/data/contenttype/package/*
+!/tests/data/contenttype/compiled/gettext/*
 /.ruff_cache/
 .env

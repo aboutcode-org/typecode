@@ -271,6 +271,22 @@ class TestContentTypeComplex(FileBasedTesting):
         assert get_filetype(test_file) == "compiled java class data, version 46.0 (java 1.2)"
         assert get_filetype_pygment(test_file) == ""
 
+    def test_compiled_gettext_mo_filetype_file_excludes_translations(self):
+        expected = {
+            "one-message.mo": "GNU message catalog (little endian), revision 0.0, 1 message",
+            "content-type-header.mo": "GNU message catalog (little endian), revision 0.0, 2 messages",
+            "project-id-header.mo": "GNU message catalog (little endian), revision 0.0, 2 messages",
+            "string-table-offset.mo": (
+                "GNU message catalog (little endian), revision 0.0, 1 message, at 0x30 string table"
+            ),
+            "sysdep-messages.mo": (
+                "GNU message catalog (little endian), revision 0.1, 1 message, 0 sysdep message"
+            ),
+        }
+        test_dir = self.get_test_loc("contenttype/compiled/gettext")
+        results = {name: get_filetype_file(os.path.join(test_dir, name)) for name in expected}
+        assert results == expected
+
     def test_compiled_python_1(self):
         test_dir = self.extract_test_zip("contenttype/compiled/python/compiled.zip")
         test_file = os.path.join(test_dir, "command.pyc")
