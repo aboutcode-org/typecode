@@ -309,6 +309,13 @@ def guess_lexer_for_filename(_fn, _text, **options):
     return result[-1][1](**options)
 
 
+# Scores below 1.0 come from loose hints, such as "reg" for Verilog, that mistake
+# license, changelog and metadata files for source code. Only the C and C++ hints
+# (#include, #ifdef or "using namespace") are specific enough, as for headers
+# without an extension.
+WEAK_GUESS_LEXERS = ("CLexer", "CppLexer")
+
+
 def guess_lexer(_text, **options):
     """Guess a lexer by strong distinctions in the text (eg, shebang)."""
 
@@ -333,7 +340,7 @@ def guess_lexer(_text, **options):
         rv = lexer.analyse_text(_text)
         if rv == 1.0:
             return lexer(**options)
-        if rv > best_lexer[0]:
+        if rv > best_lexer[0] and lexer.__name__ in WEAK_GUESS_LEXERS:
             best_lexer[:] = (rv, lexer)
     if not best_lexer[0] or best_lexer[1] is None:
         raise ClassNotFound("no lexer matching the text found")
