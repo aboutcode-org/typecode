@@ -14,14 +14,14 @@ Detect if a file is binary or text from the bytes at its start.
 import codecs
 
 # Text has no control bytes, except whitespace, backspace (bold in man pages)
-# and escape (terminal colors).
+# and escape (terminal colors). Random bytes hold about 10% of control bytes.
 CONTROL_BYTES = bytes(range(1, 8)) + bytes(range(14, 27)) + bytes(range(28, 32)) + b"\x7f"
-MAX_CONTROL_RATIO = 0.1
+MAX_CONTROL_RATIO = 0.05
 
-# Text in a single-byte encoding, such as Latin-1 or Windows-1251, separates its
-# words and lines with ASCII whitespace.
+# Text in a single-byte encoding, such as Latin-1 or Windows-1251, has at least
+# some ASCII whitespace for its line ends, unlike pixel data.
 ASCII_WHITESPACE = b" \t\n\v\f\r"
-MIN_WHITESPACE_RATIO = 0.02
+MIN_WHITESPACE_RATIO = 0.01
 
 # UTF-32 first: its little endian BOM starts with the UTF-16 one.
 UNICODE_BOMS = (

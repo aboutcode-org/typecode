@@ -31,6 +31,8 @@ class TestBinary(FileBasedTesting):
         assert not is_binary_chunk(russian.encode("cp1251")[:1024])
         assert not is_binary_chunk(russian.encode("koi8-r")[:1024])
         assert not is_binary_chunk(french.encode("latin-1")[:1024])
+        csv = "Dupont;Hélène;Crédit Agricole;Orléans;45000\n" * 40
+        assert not is_binary_chunk(csv.encode("cp1252")[:1024])
 
     def test_is_binary_chunk_on_cjk_text(self):
         chinese = "中华人民共和国是社会主义国家。\n" * 100
@@ -51,6 +53,8 @@ class TestBinary(FileBasedTesting):
         assert is_binary_chunk(b"some text\x00with a null byte")
         assert is_binary_chunk(bytes(range(1, 9)) * 100)
         assert is_binary_chunk(bytes(range(0x80, 0xFE)) * 8)
+        # UTF-16 text without a byte order mark is not detected as text.
+        assert is_binary_chunk("Copyright\n".encode("utf-16-le"))
 
     def test_is_binary_chunk_on_utf16_and_utf32_text(self):
         text = "Copyright (c) caf\xe9\n"
