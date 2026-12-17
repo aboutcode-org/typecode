@@ -14,10 +14,7 @@ import os
 import attr
 from pdfminer.pdfparser import PDFParser
 from pdfminer.pdfdocument import PDFDocument
-from pdfminer.pdfparser import PDFSyntaxError
-from pdfminer.psparser import PSSyntaxError
-from pdfminer.pdfdocument import PDFEncryptionError
-from pdfminer.pdftypes import PDFException
+from pdfminer.psparser import PSException
 
 from commoncode import filetype
 from commoncode import fileutils
@@ -645,7 +642,7 @@ class Type(object):
                         parser = PDFParser(pf)
                         doc = PDFDocument(parser)
                         self._is_pdf_with_text = doc.is_extractable
-                    except (PDFSyntaxError, PSSyntaxError, PDFException, PDFEncryptionError):
+                    except PSException:
                         self._is_pdf_with_text = False
         return self._is_pdf_with_text
 
@@ -931,21 +928,24 @@ def get_pygments_lexer(location):
     #  - and finally the begining of the file content.
     # We try with lowercase as detection is skewed otherwise (e.g. .java vs .JAVA)
 
-    try:
+    with contextlib.suppress(LexerClassNotFound):
         return get_lexer_for_filename(location)
-    except LexerClassNotFound:
-        try:
+
+    # Each lookup matches the file name against every lexer pattern.
+    file_name = os.path.basename(location)
+    if file_name != file_name.lower():
+        with contextlib.suppress(LexerClassNotFound):
             return get_lexer_for_filename(location.lower())
+
+    # only try content-based detection if we do not have an extension
+    ext = fileutils.file_extension(location)
+    if not ext:
+        try:
+            # if Pygments does not guess we should not carry forward
+            content = get_text_file_start(location)
+            return guess_lexer(content)
         except LexerClassNotFound:
-            # only try content-based detection if we do not have an extension
-            ext = fileutils.file_extension(location)
-            if not ext:
-                try:
-                    # if Pygments does not guess we should not carry forward
-                    content = get_text_file_start(location)
-                    return guess_lexer(content)
-                except LexerClassNotFound:
-                    return
+            return
 
 
 def get_text_file_start(location, length=4096):

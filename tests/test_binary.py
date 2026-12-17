@@ -9,6 +9,8 @@
 
 import os
 
+import pytest
+
 from commoncode.testcase import FileBasedTesting
 
 from typecode.binary import get_starting_chunk
@@ -93,5 +95,7 @@ class TestBinary(FileBasedTesting):
         with open(test_file, "rb") as f:
             assert get_starting_chunk(test_file) == f.read(1024)
 
-    def test_get_starting_chunk_returns_empty_bytes_for_a_missing_file(self):
-        assert get_starting_chunk(self.get_temp_file()) == b""
+    def test_get_starting_chunk_raises_on_a_missing_file(self):
+        # An unreadable file is not text: the error is for the caller to report.
+        with pytest.raises(FileNotFoundError):
+            get_starting_chunk(self.get_temp_file())
