@@ -44,14 +44,10 @@ MULTIBYTE_TEXT_ENCODINGS = ("utf-8", "gbk", "big5", "shift_jis", "euc-jp", "euc-
 
 def get_starting_chunk(location):
     """
-    Return the first 1024 bytes of the file at `location`, or empty bytes if the
-    file cannot be read.
+    Return the first 1024 bytes of the file at `location`.
     """
-    try:
-        with open(location, "rb") as f:
-            return f.read(1024)
-    except OSError:
-        return b""
+    with open(location, "rb") as f:
+        return f.read(1024)
 
 
 def is_binary_chunk(chunk):

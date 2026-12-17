@@ -24,6 +24,7 @@ from typecode.contenttype import get_pygments_lexer
 from typecode.contenttype import get_text_file_start
 from typecode.contenttype import Type
 from typecode.contenttype import get_type
+from typecode.contenttype import LexerClassNotFound
 
 from filetype_test_utils import is_arm_architecture
 
@@ -454,6 +455,11 @@ class TestContentTypeComplex(FileBasedTesting):
         pdf_parser.assert_not_called()
         assert get_type(self.get_test_loc("filetest/doc/pdf/pdf.pdf")).is_pdf_with_text
 
+    def test_is_pdf_with_text_on_a_truncated_pdf(self):
+        test_type = get_type(self.get_test_loc("contenttype/doc/pdf/truncated.pdf"))
+        assert test_type.is_pdf
+        assert not test_type.is_pdf_with_text
+
     def test_is_macho(self):
         for name in ("macho-executable", "macho-universal.dylib"):
             test_file = self.get_test_loc(f"filetest/compiled/mac/{name}")
@@ -465,10 +471,27 @@ class TestContentTypeComplex(FileBasedTesting):
         assert not test_type.is_source
         assert test_type.programming_language == ""
 
+    def test_get_pygments_lexer_retries_an_uppercase_file_name_in_lowercase(self):
+        test_file = os.path.join(self.get_temp_dir(), "Hello.JAVA")
+        with open(test_file, "w") as f:
+            f.write("class Hello {}\n")
+        assert get_pygments_lexer(test_file).name == "Java"
+
+    def test_get_pygments_lexer_looks_up_a_lowercase_file_name_once(self):
+        test_file = os.path.join(self.get_temp_dir(), "notes.unknown")
+        with open(test_file, "w") as f:
+            f.write("some notes\n")
+        with mock.patch(
+            "typecode.contenttype.get_lexer_for_filename", side_effect=LexerClassNotFound
+        ) as get_lexer:
+            assert get_pygments_lexer(test_file) is None
+        get_lexer.assert_called_once_with(test_file)
+
     def test_get_text_file_start_falls_back_to_bytes(self):
         test_file = self.get_temp_file()
         with open(test_file, "wb") as f:
-            f.write(b"caf\xe9 au lait")
+            # Invalid in both UTF-8 and cp1252, the default encoding of Western Windows.
+            f.write(b"caf\x81 au lait")
         content = get_text_file_start(test_file)
         # The encoding of the non-UTF-8 byte is guessed, so only check the rest.
         assert content.startswith("caf")

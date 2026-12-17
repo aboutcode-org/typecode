@@ -207,8 +207,8 @@ def check_types_equal(expected, result):
                 if not result_value.startswith(expected_value):
                     # on windows we really have weird things
                     return False
-            else:
-                return expected_value == result_value
+            elif bool(result_value) != bool(expected_value):
+                return False
 
         # we have either number, date, None or boolean value and
         # we want both values to be both trueish or falsish

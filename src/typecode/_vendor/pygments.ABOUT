@@ -19,4 +19,4 @@ track_changes: yes
 type: pypi
 version: 2.9.0
 vcs_url: git+https://github.com/pygments/pygments.git
-notes: this has been vendored with vendy
+notes: this has been vendored with vendy, then patched (re-apply after vendoring again) to use importlib.metadata instead of pkg_resources and cache the entry points lookup in pygments/plugin.py, and to replace the deprecated os.path.commonprefix in pygments/regexopt.py
