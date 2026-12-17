@@ -108,6 +108,7 @@ class FileTypeTest(object):
     is_source = attr.ib(default=False)
     is_stripped_elf = attr.ib(default=False)
     is_winexe = attr.ib(default=False)
+    is_macho = attr.ib(default=False)
     is_makefile = attr.ib(default=False)
 
     expected_failure = attr.ib(default=False)

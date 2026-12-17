@@ -1,0 +1,8 @@
+filetype_file: Mach-O
+mimetype_file: application/x-mach-binary
+is_file: yes
+is_regular: yes
+size: 512
+is_binary: yes
+contains_text: yes
+is_macho: yes
