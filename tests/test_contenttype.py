@@ -460,6 +460,11 @@ class TestContentTypeComplex(FileBasedTesting):
             assert get_type(test_file).is_macho, name
         assert not get_type(self.get_test_loc("filetest/binary/windows.dll")).is_macho
 
+    def test_programming_language_of_a_license_without_extension(self):
+        test_type = get_type(self.get_test_loc("filetest/text/LICENSE3"))
+        assert not test_type.is_source
+        assert test_type.programming_language == ""
+
     def test_get_text_file_start_falls_back_to_bytes(self):
         test_file = self.get_temp_file()
         with open(test_file, "wb") as f:
