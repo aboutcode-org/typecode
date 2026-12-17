@@ -52,9 +52,30 @@ class TestBinary(FileBasedTesting):
         assert is_binary_chunk(b"\x7fELF\x01\x01\x01\x00\x00\x00")
         assert is_binary_chunk(b"some text\x00with a null byte")
         assert is_binary_chunk(bytes(range(1, 9)) * 100)
-        assert is_binary_chunk(bytes(range(0x80, 0xFE)) * 8)
         # UTF-16 text without a byte order mark is not detected as text.
         assert is_binary_chunk("Copyright\n".encode("utf-16-le"))
+
+    def test_is_binary_chunk_control_ratio_threshold(self):
+        # Text has at most 2% of control bytes, binaries without a NUL byte at least 7%.
+        assert not is_binary_chunk((b"x" * 49 + b"\x01") * 20)
+        assert is_binary_chunk((b"x" * 13 + b"\x01") * 70)
+
+    def test_is_binary_chunk_whitespace_ratio_threshold(self):
+        # Without control bytes, and not decodable as multibyte text.
+        high_bytes = bytes(range(0x80, 0xFE))
+        # A CSV file with only line ends has about 2% of whitespace, pixel data none.
+        assert not is_binary_chunk((high_bytes[:49] + b"\n") * 20)
+        assert is_binary_chunk(high_bytes * 8)
+
+    def test_is_binary_chunk_on_binary_files_without_a_nul_byte(self):
+        for name in (
+            "filetest/media/Image.pgm",
+            "filetest/binary/pixelstream.rgb",
+            "filetest/binary-random/binary_random_1",
+        ):
+            chunk = get_starting_chunk(self.get_test_loc(name))
+            assert b"\x00" not in chunk
+            assert is_binary_chunk(chunk), name
 
     def test_is_binary_chunk_on_utf16_and_utf32_text(self):
         text = "Copyright (c) caf\xe9\n"

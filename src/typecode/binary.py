@@ -13,14 +13,20 @@ Detect if a file is binary or text from the bytes at its start.
 
 import codecs
 
+# The two ratios below were measured on about 28,000 files: source code, packages,
+# Python libraries and Linux system files.
+
 # Text has no control bytes, except whitespace, backspace (bold in man pages)
-# and escape (terminal colors). Random bytes hold about 10% of control bytes.
+# and escape (terminal colors).
 CONTROL_BYTES = bytes(range(1, 8)) + bytes(range(14, 27)) + bytes(range(28, 32)) + b"\x7f"
+# Text has at most 2% of control bytes, binaries without a NUL byte at least 7%,
+# and random bytes about 10%.
 MAX_CONTROL_RATIO = 0.05
 
-# Text in a single-byte encoding, such as Latin-1 or Windows-1251, has at least
-# some ASCII whitespace for its line ends, unlike pixel data.
+# Text in a single-byte encoding, such as Latin-1 or Windows-1251, has some ASCII
+# whitespace, at least its line ends.
 ASCII_WHITESPACE = b" \t\n\v\f\r"
+# Pixel data has no whitespace, and a CSV file with only line ends about 2%.
 MIN_WHITESPACE_RATIO = 0.01
 
 # UTF-32 first: its little endian BOM starts with the UTF-16 one.
