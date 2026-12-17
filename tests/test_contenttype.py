@@ -22,6 +22,7 @@ from commoncode.system import on_windows
 from typecode.contenttype import get_filetype
 from typecode.contenttype import get_pygments_lexer
 from typecode.contenttype import get_text_file_start
+from typecode.contenttype import Type
 from typecode.contenttype import get_type
 
 from filetype_test_utils import is_arm_architecture
@@ -428,6 +429,14 @@ class TestContentTypeComplex(FileBasedTesting):
         assert is_binary(self.get_test_loc("filetest/doc/pdf/text-start.pdf"))
         # A CSV file with a .pdf extension is not a PDF.
         assert not is_binary(self.get_test_loc("filetest/doc/pdf/notpdf.pdf"))
+
+    def test_is_pdf_with_text_does_not_parse_other_files(self):
+        test_file = self.get_test_loc("contenttype/code/c/c_code.c")
+        with mock.patch("typecode.contenttype.PDFParser") as pdf_parser:
+            # A new Type, as get_type() caches the Type of a path.
+            assert not Type(test_file).is_pdf_with_text
+        pdf_parser.assert_not_called()
+        assert get_type(self.get_test_loc("filetest/doc/pdf/pdf.pdf")).is_pdf_with_text
 
     def test_get_text_file_start_falls_back_to_bytes(self):
         test_file = self.get_temp_file()

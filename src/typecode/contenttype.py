@@ -636,7 +636,7 @@ class Type(object):
         """
         if self._is_pdf_with_text is None:
             self._is_pdf_with_text = False
-            if not self.is_file is True and not self.is_pdf is True:
+            if not self.is_file is True or not self.is_pdf is True:
                 self._is_pdf_with_text = False
             else:
                 with open(self.location, "rb") as pf:
