@@ -12,8 +12,6 @@ import io
 import os
 
 import attr
-from binaryornot.helpers import get_starting_chunk
-from binaryornot.helpers import is_binary_string
 from pdfminer.pdfparser import PDFParser
 from pdfminer.pdfdocument import PDFDocument
 from pdfminer.pdfparser import PDFSyntaxError
@@ -31,6 +29,8 @@ from typecode import entropy
 from typecode import extractible
 from typecode import magic2
 from typecode import mimetypes
+from typecode.binary import get_starting_chunk
+from typecode.binary import is_binary_chunk
 from typecode.pygments_lexers import ClassNotFound as LexerClassNotFound
 from typecode.pygments_lexers import get_lexer_for_filename
 from typecode.pygments_lexers import guess_lexer
@@ -998,4 +998,4 @@ def is_binary(location):
     )
     if location.endswith(known_extensions):
         return True
-    return is_binary_string(get_starting_chunk(location))
+    return is_binary_chunk(get_starting_chunk(location))

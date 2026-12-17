@@ -407,3 +407,7 @@ class TestContentTypeComplex(FileBasedTesting):
         test_dir = self.get_test_loc("contenttype/size")
         result = size(test_dir)
         assert result == 18
+
+    def test_is_binary_on_binary_data_without_a_known_format(self):
+        test_file = self.get_test_loc("filetest/data/mysql-arch")
+        assert is_binary(test_file)
