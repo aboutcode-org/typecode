@@ -454,6 +454,12 @@ class TestContentTypeComplex(FileBasedTesting):
         pdf_parser.assert_not_called()
         assert get_type(self.get_test_loc("filetest/doc/pdf/pdf.pdf")).is_pdf_with_text
 
+    def test_is_macho(self):
+        for name in ("macho-executable", "macho-universal.dylib"):
+            test_file = self.get_test_loc(f"filetest/compiled/mac/{name}")
+            assert get_type(test_file).is_macho, name
+        assert not get_type(self.get_test_loc("filetest/binary/windows.dll")).is_macho
+
     def test_get_text_file_start_falls_back_to_bytes(self):
         test_file = self.get_temp_file()
         with open(test_file, "wb") as f:

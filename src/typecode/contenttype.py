@@ -214,6 +214,7 @@ class Type(object):
         "is_source",
         "is_stripped_elf",
         "is_winexe",
+        "is_macho",
         "is_makefile",
     ]
     exportable_attributes = (
@@ -798,6 +799,14 @@ class Type(object):
         """
         ft = self.filetype_file.lower()
         return "for ms windows" in ft or ft.startswith("pe32")
+
+    @property
+    def is_macho(self):
+        """
+        Return True if the file is a Mach-O binary (macOS, iOS).
+        """
+        ft = self.filetype_file.lower()
+        return ft.startswith("mach-o") or self.mimetype_file.startswith("application/x-mach-binary")
 
     @property
     def is_elf(self):
