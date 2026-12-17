@@ -435,6 +435,9 @@ class Type(object):
             return self._is_archive
 
         self._is_archive = False
+        if not self.is_file:
+            return self._is_archive
+
         docx_type_end = "2007+"
 
         ft = self.filetype_file.lower()
@@ -688,6 +691,7 @@ class Type(object):
         if self._is_data is None:
             if not self.is_file:
                 self._is_data = False
+                return self._is_data
 
             large_file = 5 * 1000 * 1000
             large_text_file = 2 * 1000 * 1000

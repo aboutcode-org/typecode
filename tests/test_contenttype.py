@@ -88,6 +88,13 @@ class TestContentTypeComplex(FileBasedTesting):
             expected = "text/plain"
         assert get_mimetype_file(test_file) == expected
 
+    def test_directory_content_flags(self):
+        directory = get_type(self.get_temp_dir())
+        info = directory.to_dict()
+        assert info["is_dir"] is True
+        assert info["is_data"] is False
+        assert info["is_archive"] is False
+
     @skipIf(on_windows, "Windows does not have (well supported) links.")
     def test_symbolink_links(self):
         test_dir = self.extract_test_tar("contenttype/links/links.tar.gz", verbatim=True)
@@ -105,6 +112,9 @@ class TestContentTypeComplex(FileBasedTesting):
         test_file3 = os.path.join(test_dir, "prunedirs/targets/simlink_to_missing_file")
         assert is_link(test_file3)
         assert is_broken_link(test_file3)
+        info = get_type(test_file3).to_dict()
+        assert info["is_data"] is False
+        assert info["is_archive"] is False
         assert get_link_target(test_file3) == "../sources/temp.txt"
 
         test_file4 = os.path.join(test_dir, "prunedirs/targets/simlink_to_missing_dir")
