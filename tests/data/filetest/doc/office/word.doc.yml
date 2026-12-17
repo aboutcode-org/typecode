@@ -5,5 +5,6 @@ is_file: yes
 is_regular: yes
 size: 31232
 is_binary: yes
+is_archive: yes
 contains_text: yes
 is_office_doc: yes
