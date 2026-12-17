@@ -424,6 +424,11 @@ class TestContentTypeComplex(FileBasedTesting):
         test_file = self.get_test_loc("filetest/data/mysql-arch")
         assert is_binary(test_file)
 
+    def test_is_binary_on_pdf_starting_with_text(self):
+        assert is_binary(self.get_test_loc("filetest/doc/pdf/text-start.pdf"))
+        # A CSV file with a .pdf extension is not a PDF.
+        assert not is_binary(self.get_test_loc("filetest/doc/pdf/notpdf.pdf"))
+
     def test_get_text_file_start_falls_back_to_bytes(self):
         test_file = self.get_temp_file()
         with open(test_file, "wb") as f:

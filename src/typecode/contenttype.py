@@ -999,4 +999,7 @@ def is_binary(location):
     )
     if location.endswith(known_extensions):
         return True
-    return is_binary_chunk(get_starting_chunk(location))
+
+    chunk = get_starting_chunk(location)
+    # A PDF is binary, even when its first bytes are text.
+    return chunk.startswith(b"%PDF-") or is_binary_chunk(chunk)
