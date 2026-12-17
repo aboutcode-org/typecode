@@ -31,6 +31,7 @@
 import ctypes.util
 import glob
 import os
+import re
 import sys
 import warnings
 
@@ -301,6 +302,14 @@ def encoding(location):
     return _detect(location, DETECT_ENC)
 
 
+# libmagic prints the first translations of a GNU message catalog (.mo) after
+# its structure: this is file content, not type information.
+MO_FILE_TYPE_RE = re.compile(
+    r"^(GNU message catalog \([^)]*\), revision \d+\.\d+, \d+ messages?"
+    r"(?:, at 0x[0-9a-f]+ string table)?(?:, \d+ sysdep messages?)?).*$"
+)
+
+
 def _detect(location, flags):
     """ "
     Return the detected type using `flags` of file at `location` or an empty
@@ -314,7 +323,8 @@ def _detect(location, flags):
     val = detector.get(location)
     val = val or ""
     val = val.decode("ascii", "ignore").strip()
-    return " ".join(val.split())
+    val = " ".join(val.split())
+    return MO_FILE_TYPE_RE.sub(r"\1", val)
 
 
 class MagicException(Exception):
