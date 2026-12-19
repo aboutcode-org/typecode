@@ -104,6 +104,36 @@ MAKEFILE_EXTENSIONS = (
     "Makefile.inc",
 )
 
+MAX_LINE_LEN = 300
+LINE_BREAKS = {b"\n", b"\r", b"\x85"}
+
+
+def has_long_lines(
+    location,
+    max_line_len=MAX_LINE_LEN,
+    chunk_size=65536,
+):
+    """
+    Return True if any line in `location` exceeds `max_line_len` characters
+    """
+    last_line_end = -1
+    char_index = 0
+
+    with open(location, mode="rb") as fp:
+        while True:
+            chunk = fp.read(chunk_size)
+            if not chunk:
+                break
+            for ch in chunk:
+                if ch in LINE_BREAKS:
+                    last_line_end = char_index
+                if char_index - last_line_end > max_line_len:
+                    return True
+                char_index += 1
+
+    return False
+
+
 # Global registry of Type objects, keyed by location
 # FIXME: can this be a memory hog for very large scans?
 _registry = {}
@@ -386,7 +416,7 @@ class Type(object):
         """
         if self._is_text_with_long_lines is None:
             self._is_text_with_long_lines = (
-                self.is_text is True and "long lines" in self.filetype_file.lower()
+                self.is_text is True and has_long_lines(self.location)
             )
         return self._is_text_with_long_lines
 
