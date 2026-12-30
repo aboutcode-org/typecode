@@ -469,7 +469,7 @@ class Type(object):
         msoffice_exts = (
             ".doc",
             ".docx",
-            ".xlsx",
+            ".xls",
             ".xlsx",
             ".ppt",
             ".pptx",
@@ -522,7 +522,7 @@ class Type(object):
             or ft.startswith(("zip archive", "java archive"))
             or self.is_package
             or any(x in ft for x in ("squashfs filesystem", "compressed"))
-            or (self.is_office_doc and self.location.endswith(docx_ext))
+            or (self.is_office_doc and self.location.lower().endswith(docx_ext))
         ):
             return True
         else:
