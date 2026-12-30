@@ -8,6 +8,7 @@
 #
 
 import os
+import shutil
 from unittest import mock
 from unittest.case import expectedFailure
 from unittest.case import skipIf
@@ -53,6 +54,12 @@ contains_text = lambda l: get_type(l).contains_text
 class TestContentTypeComplex(FileBasedTesting):
     #     test_data_dir = os.path.join(os.path.dirname(__file__), 'data')
     test_data_dir = os.path.join(os.path.dirname(__file__), "data")
+
+    def test_office_extension_check_ignores_case(self):
+        test_file = os.path.join(self.get_temp_dir(), "WORD.DOCX")
+        shutil.copy(self.get_test_loc("filetest/doc/office/word.docx"), test_file)
+        assert get_type(test_file).is_office_doc
+        assert is_compressed(test_file)
 
     def test_filetype_file_on_unicode_file_name(self):
         test_zip = self.extract_test_zip("contenttype/unicode/unicode.zip")
