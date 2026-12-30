@@ -1,37 +1,35 @@
-# -*- coding: utf-8 -*-
 """
     pygments.lexers.textedit
     ~~~~~~~~~~~~~~~~~~~~~~~~
 
     Lexers for languages related to text processing.
 
-    :copyright: Copyright 2006-2021 by the Pygments team, see AUTHORS.
+    :copyright: Copyright 2006-present by the Pygments team, see AUTHORS.
     :license: BSD, see LICENSE for details.
 """
 
 import re
 from bisect import bisect
 
-from typecode._vendor.pygments.lexer import RegexLexer, include, default, bygroups, using, this
-from typecode._vendor.pygments.token import Text, Comment, Operator, Keyword, Name, String, \
-    Number, Punctuation
+from pygments.lexer import RegexLexer, bygroups, default, include, this, using, words
+from pygments.lexers.python import PythonLexer
+from pygments.token import Comment, Keyword, Name, Number, Operator, \
+    Punctuation, String, Text, Whitespace
 
-from typecode._vendor.pygments.lexers.python import PythonLexer
-
-__all__ = ['AwkLexer', 'VimLexer']
+__all__ = ['AwkLexer', 'SedLexer', 'VimLexer']
 
 
 class AwkLexer(RegexLexer):
     """
     For Awk scripts.
-
-    .. versionadded:: 1.5
     """
 
     name = 'Awk'
     aliases = ['awk', 'gawk', 'mawk', 'nawk']
     filenames = ['*.awk']
     mimetypes = ['application/x-awk']
+    url = 'https://en.wikipedia.org/wiki/AWK'
+    version_added = '1.5'
 
     tokens = {
         'commentsandwhitespace': [
@@ -51,7 +49,7 @@ class AwkLexer(RegexLexer):
         'root': [
             (r'^(?=\s|/)', Text, 'slashstartsregex'),
             include('commentsandwhitespace'),
-            (r'\+\+|--|\|\||&&|in\b|\$|!?~|'
+            (r'\+\+|--|\|\||&&|in\b|\$|!?~|\?|:|'
              r'(\*\*|[-<>+*%\^/!=|])=?', Operator, 'slashstartsregex'),
             (r'[{(\[;,]', Punctuation, 'slashstartsregex'),
             (r'[})\].]', Punctuation),
@@ -75,24 +73,62 @@ class AwkLexer(RegexLexer):
     }
 
 
+class SedLexer(RegexLexer):
+    """
+    Lexer for Sed script files.
+    """
+    name = 'Sed'
+    aliases = ['sed', 'gsed', 'ssed']
+    filenames = ['*.sed', '*.[gs]sed']
+    mimetypes = ['text/x-sed']
+    url = 'https://en.wikipedia.org/wiki/Sed'
+    version_added = ''
+    flags = re.MULTILINE
+
+    # Match the contents within delimiters such as /<contents>/
+    _inside_delims = r'((?:(?:\\[^\n]|[^\\])*?\\\n)*?(?:\\.|[^\\])*?)'
+
+    tokens = {
+        'root': [
+            (r'\s+', Whitespace),
+            (r'#.*$', Comment.Single),
+            (r'[0-9]+', Number.Integer),
+            (r'\$', Operator),
+            (r'[{};,!]', Punctuation),
+            (r'[dDFgGhHlnNpPqQxz=]', Keyword),
+            (r'([berRtTvwW:])([^;\n]*)', bygroups(Keyword, String.Single)),
+            (r'([aci])((?:.*?\\\n)*(?:.*?[^\\]$))', bygroups(Keyword, String.Double)),
+            (r'([qQ])([0-9]*)', bygroups(Keyword, Number.Integer)),
+            (r'(/)' + _inside_delims + r'(/)', bygroups(Punctuation, String.Regex, Punctuation)),
+            (r'(\\(.))' + _inside_delims + r'(\2)',
+             bygroups(Punctuation, None, String.Regex, Punctuation)),
+            (r'(y)(.)' + _inside_delims + r'(\2)' + _inside_delims + r'(\2)',
+             bygroups(Keyword, Punctuation, String.Single, Punctuation, String.Single, Punctuation)),
+            (r'(s)(.)' + _inside_delims + r'(\2)' + _inside_delims + r'(\2)((?:[gpeIiMm]|[0-9])*)',
+             bygroups(Keyword, Punctuation, String.Regex, Punctuation, String.Single, Punctuation,
+                      Keyword))
+        ]
+    }
+
 class VimLexer(RegexLexer):
     """
     Lexer for VimL script files.
-
-    .. versionadded:: 0.8
     """
     name = 'VimL'
     aliases = ['vim']
     filenames = ['*.vim', '.vimrc', '.exrc', '.gvimrc',
                  '_vimrc', '_exrc', '_gvimrc', 'vimrc', 'gvimrc']
     mimetypes = ['text/x-vim']
+    url = 'https://www.vim.org'
+    version_added = '0.8'
+
     flags = re.MULTILINE
 
     _python = r'py(?:t(?:h(?:o(?:n)?)?)?)?'
 
     tokens = {
         'root': [
-            (r'^([ \t:]*)(' + _python + r')([ \t]*)(<<)([ \t]*)(.*)((?:\n|.)*)(\6)',
+            (r'^([ \t:]*)(' + _python + r')([ \t]*)(<<)([ \t]*)(.*)([\s\S]*)(\6)',
              bygroups(using(this), Keyword, Text, Operator, Text, Text,
                       using(PythonLexer), Text)),
             (r'^([ \t:]*)(' + _python + r')([ \t])(.*)',
@@ -112,8 +148,12 @@ class VimLexer(RegexLexer):
             (r'#[0-9a-f]{6}', Number.Hex),
             (r'^:', Punctuation),
             (r'[()<>+=!|,~-]', Punctuation),  # Inexact list.  Looks decent.
-            (r'\b(let|if|else|endif|elseif|fun|function|endfunction)\b',
-             Keyword),
+            (words(('abort', 'catch', 'const', 'echo', 'else', 'elseif',
+                    'endfor', 'endif', 'endif', 'endfunction', 'endwhile',
+                    'eval', 'execute', 'for', 'function', 'if', 'in', 'let',
+                    'return', 'set', 'setg', 'setl', 'throw', 'unlet', 'unset',
+                    'while'),
+                   suffix=r'\b', prefix=r'\b'), Keyword),
             (r'\b(NONE|bold|italic|underline|dark|light)\b', Name.Builtin),
             (r'\b\w+\b', Name.Other),  # These are postprocessed below
             (r'.', Text),
@@ -121,7 +161,7 @@ class VimLexer(RegexLexer):
     }
 
     def __init__(self, **options):
-        from typecode._vendor.pygments.lexers._vim_builtins import command, option, auto
+        from pygments.lexers._vim_builtins import auto, command, option
         self._cmd = command
         self._opt = option
         self._aut = auto

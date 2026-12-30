@@ -1,36 +1,35 @@
-# -*- coding: utf-8 -*-
 """
     pygments.lexers.modeling
     ~~~~~~~~~~~~~~~~~~~~~~~~
 
     Lexers for modeling languages.
 
-    :copyright: Copyright 2006-2021 by the Pygments team, see AUTHORS.
+    :copyright: Copyright 2006-present by the Pygments team, see AUTHORS.
     :license: BSD, see LICENSE for details.
 """
 
 import re
 
-from typecode._vendor.pygments.lexer import RegexLexer, include, bygroups, using, default
-from typecode._vendor.pygments.token import Text, Comment, Operator, Keyword, Name, String, \
+from pygments.lexer import RegexLexer, include, bygroups, using, default, words
+from pygments.token import Text, Comment, Operator, Keyword, Name, String, \
     Number, Punctuation, Whitespace
 
-from typecode._vendor.pygments.lexers.html import HtmlLexer
-from typecode._vendor.pygments.lexers import _stan_builtins
+from pygments.lexers.html import HtmlLexer
+from pygments.lexers import _stan_builtins
 
 __all__ = ['ModelicaLexer', 'BugsLexer', 'JagsLexer', 'StanLexer']
 
 
 class ModelicaLexer(RegexLexer):
     """
-    For `Modelica <http://www.modelica.org/>`_ source code.
-
-    .. versionadded:: 1.1
+    For Modelica source code.
     """
     name = 'Modelica'
+    url = 'http://www.modelica.org/'
     aliases = ['modelica']
     filenames = ['*.mo']
     mimetypes = ['text/x-modelica']
+    version_added = '1.1'
 
     flags = re.DOTALL | re.MULTILINE
 
@@ -49,27 +48,46 @@ class ModelicaLexer(RegexLexer):
             (r'\.?[*^/+-]|\.|<>|[<>:=]=?', Operator),
             (r'\d+(\.?\d*[eE][-+]?\d+|\.\d*)', Number.Float),
             (r'\d+', Number.Integer),
-            (r'(abs|acos|actualStream|array|asin|assert|AssertionLevel|atan|'
-             r'atan2|backSample|Boolean|cardinality|cat|ceil|change|Clock|'
-             r'Connections|cos|cosh|cross|delay|diagonal|div|edge|exp|'
-             r'ExternalObject|fill|floor|getInstanceName|hold|homotopy|'
-             r'identity|inStream|integer|Integer|interval|inverse|isPresent|'
-             r'linspace|log|log10|matrix|max|min|mod|ndims|noClock|noEvent|'
-             r'ones|outerProduct|pre|previous|product|Real|reinit|rem|rooted|'
-             r'sample|scalar|semiLinear|shiftSample|sign|sin|sinh|size|skew|'
-             r'smooth|spatialDistribution|sqrt|StateSelect|String|subSample|'
-             r'sum|superSample|symmetric|tan|tanh|terminal|terminate|time|'
-             r'transpose|vector|zeros)\b', Name.Builtin),
-            (r'(algorithm|annotation|break|connect|constant|constrainedby|der|'
-             r'discrete|each|else|elseif|elsewhen|encapsulated|enumeration|'
-             r'equation|exit|expandable|extends|external|firstTick|final|flow|for|if|'
-             r'import|impure|in|initial|inner|input|interval|loop|nondiscrete|outer|'
-             r'output|parameter|partial|protected|public|pure|redeclare|'
-             r'replaceable|return|stream|then|when|while)\b',
+            (words(('abs', 'acos', 'actualStream', 'array', 'asin', 'assert',
+                    'AssertionLevel', 'atan', 'atan2',
+                    'backSample', 'Boolean', 'cardinality',
+                    'cat', 'ceil', 'change', 'Clock',
+                    'Connections', 'cos', 'cosh', 'cross',
+                    'delay', 'diagonal', 'div', 'edge', 'exp',
+                    'ExternalObject', 'fill', 'floor',
+                    'getInstanceName', 'hold', 'homotopy',
+                    'identity', 'inStream', 'integer',
+                    'Integer', 'interval', 'inverse',
+                    'isPresent', 'linspace', 'log', 'log10',
+                    'matrix', 'max', 'min', 'mod', 'ndims',
+                    'noClock', 'noEvent', 'ones',
+                    'outerProduct', 'pre', 'previous',
+                    'product', 'Real', 'reinit', 'rem',
+                    'rooted', 'sample', 'scalar', 'semiLinear',
+                    'shiftSample', 'sign', 'sin', 'sinh',
+                    'size', 'skew', 'smooth',
+                    'spatialDistribution', 'sqrt',
+                    'StateSelect', 'String', 'subSample', 'sum',
+                    'superSample', 'symmetric', 'tan', 'tanh',
+                    'terminal', 'terminate', 'time',
+                    'transpose', 'vector', 'zeros'), suffix=r'\b'), Name.Builtin),
+            (words(('algorithm', 'annotation', 'break', 'connect', 'constant',
+                    'constrainedby', 'der', 'discrete', 'each',
+                    'else', 'elseif', 'elsewhen',
+                    'encapsulated', 'enumeration', 'equation',
+                    'exit', 'expandable', 'extends', 'external',
+                    'firstTick', 'final', 'flow', 'for', 'if',
+                    'import', 'impure', 'in', 'initial',
+                    'inner', 'input', 'interval', 'loop',
+                    'nondiscrete', 'outer', 'output',
+                    'parameter', 'partial', 'protected',
+                    'public', 'pure', 'redeclare',
+                    'replaceable', 'return', 'stream', 'then',
+                    'when', 'while'), suffix=r'\b'),
              Keyword.Reserved),
             (r'(and|not|or)\b', Operator.Word),
-            (r'(block|class|connector|end|function|model|operator|package|'
-             r'record|type)\b', Keyword.Reserved, 'class'),
+            (words(('block', 'class', 'connector', 'end', 'function', 'model',
+                    'operator', 'package', 'record', 'type'), suffix=r'\b'), Keyword.Reserved, 'class'),
             (r'(false|true)\b', Keyword.Constant),
             (r'within\b', Keyword.Reserved, 'package-prefix'),
             (_name, Name)
@@ -98,15 +116,15 @@ class ModelicaLexer(RegexLexer):
 
 class BugsLexer(RegexLexer):
     """
-    Pygments Lexer for `OpenBugs <http://www.openbugs.net/>`_ and WinBugs
+    Pygments Lexer for OpenBugs and WinBugs
     models.
-
-    .. versionadded:: 1.6
     """
 
     name = 'BUGS'
     aliases = ['bugs', 'winbugs', 'openbugs']
     filenames = ['*.bug']
+    url = 'https://www.mrc-bsu.cam.ac.uk/software/bugs/openbugs'
+    version_added = '1.6'
 
     _FUNCTIONS = (
         # Scalar functions
@@ -166,8 +184,7 @@ class BugsLexer(RegexLexer):
             # Reserved Words
             (r'(for|in)(?![\w.])', Keyword.Reserved),
             # Built-in Functions
-            (r'(%s)(?=\s*\()'
-             % r'|'.join(_FUNCTIONS + _DISTRIBUTIONS),
+            (r'({})(?=\s*\()'.format(r'|'.join(_FUNCTIONS + _DISTRIBUTIONS)),
              Name.Builtin),
             # Regular variable names
             (r'[A-Za-z][\w.]*', Name),
@@ -195,13 +212,13 @@ class BugsLexer(RegexLexer):
 class JagsLexer(RegexLexer):
     """
     Pygments Lexer for JAGS.
-
-    .. versionadded:: 1.6
     """
 
     name = 'JAGS'
     aliases = ['jags']
     filenames = ['*.jag', '*.bug']
+    url = 'https://mcmc-jags.sourceforge.io'
+    version_added = '1.6'
 
     # JAGS
     _FUNCTIONS = (
@@ -215,7 +232,7 @@ class JagsLexer(RegexLexer):
         # Truncation/Censoring (should I include)
         'T', 'I')
     # Distributions with density, probability and quartile functions
-    _DISTRIBUTIONS = tuple('[dpq]%s' % x for x in
+    _DISTRIBUTIONS = tuple(f'[dpq]{x}' for x in
                            ('bern', 'beta', 'dchiqsqr', 'ddexp', 'dexp',
                             'df', 'gamma', 'gen.gamma', 'logis', 'lnorm',
                             'negbin', 'nchisqr', 'norm', 'par', 'pois', 'weib'))
@@ -251,9 +268,9 @@ class JagsLexer(RegexLexer):
             (r'(for|in)(?![\w.])', Keyword.Reserved),
             # Builtins
             # Need to use lookahead because . is a valid char
-            (r'(%s)(?=\s*\()' % r'|'.join(_FUNCTIONS
+            (r'({})(?=\s*\()'.format(r'|'.join(_FUNCTIONS
                                           + _DISTRIBUTIONS
-                                          + _OTHER_DISTRIBUTIONS),
+                                          + _OTHER_DISTRIBUTIONS)),
              Name.Builtin),
             # Names
             include('names'),
@@ -286,13 +303,13 @@ class StanLexer(RegexLexer):
     The Stan modeling language is specified in the *Stan Modeling Language
     User's Guide and Reference Manual, v2.17.0*,
     `pdf <https://github.com/stan-dev/stan/releases/download/v2.17.0/stan-reference-2.17.0.pdf>`__.
-
-    .. versionadded:: 1.6
     """
 
     name = 'Stan'
     aliases = ['stan']
     filenames = ['*.stan']
+    url = 'https://mc-stan.org'
+    version_added = '1.6'
 
     tokens = {
         'whitespace': [
@@ -304,54 +321,58 @@ class StanLexer(RegexLexer):
             (r'(//|#).*$', Comment.Single),
         ],
         'root': [
-            # Stan is more restrictive on strings than this regex
             (r'"[^"]*"', String),
             # Comments
             include('comments'),
             # block start
             include('whitespace'),
             # Block start
-            (r'(%s)(\s*)(\{)' %
-             r'|'.join(('functions', 'data', r'transformed\s+?data',
+            (r'({})(\s*)(\{{)'.format(r'|'.join(('functions', 'data', r'transformed\s+?data',
                         'parameters', r'transformed\s+parameters',
-                        'model', r'generated\s+quantities')),
+                        'model', r'generated\s+quantities'))),
              bygroups(Keyword.Namespace, Text, Punctuation)),
             # target keyword
             (r'target\s*\+=', Keyword),
+            # jacobian += statement
+            (r'jacobian\s*\+=', Keyword),
             # Reserved Words
-            (r'(%s)\b' % r'|'.join(_stan_builtins.KEYWORDS), Keyword),
+            (r'({})\b'.format(r'|'.join(_stan_builtins.KEYWORDS)), Keyword),
             # Truncation
             (r'T(?=\s*\[)', Keyword),
             # Data types
-            (r'(%s)\b' % r'|'.join(_stan_builtins.TYPES), Keyword.Type),
+            (r'({})\b'.format(r'|'.join(_stan_builtins.TYPES)), Keyword.Type),
              # < should be punctuation, but elsewhere I can't tell if it is in
              # a range constraint
-            (r'(<)(\s*)(upper|lower)(\s*)(=)',
+            (r'(<)(\s*)(upper|lower|offset|multiplier)(\s*)(=)',
              bygroups(Operator, Whitespace, Keyword, Whitespace, Punctuation)),
             (r'(,)(\s*)(upper)(\s*)(=)',
              bygroups(Punctuation, Whitespace, Keyword, Whitespace, Punctuation)),
             # Punctuation
             (r"[;,\[\]()]", Punctuation),
             # Builtin
-            (r'(%s)(?=\s*\()' % '|'.join(_stan_builtins.FUNCTIONS), Name.Builtin),
-            (r'(~)(\s*)(%s)(?=\s*\()' % '|'.join(_stan_builtins.DISTRIBUTIONS),
+            (r'({})(?=\s*\()'.format('|'.join(_stan_builtins.FUNCTIONS)), Name.Builtin),
+            (r'(~)(\s*)({})(?=\s*\()'.format('|'.join(_stan_builtins.DISTRIBUTIONS)),
                 bygroups(Operator, Whitespace, Name.Builtin)),
             # Special names ending in __, like lp__
             (r'[A-Za-z]\w*__\b', Name.Builtin.Pseudo),
-            (r'(%s)\b' % r'|'.join(_stan_builtins.RESERVED), Keyword.Reserved),
+            (r'({})\b'.format(r'|'.join(_stan_builtins.RESERVED)), Keyword.Reserved),
             # user-defined functions
             (r'[A-Za-z]\w*(?=\s*\()]', Name.Function),
-            # Regular variable names
-            (r'[A-Za-z]\w*\b', Name),
+            # Imaginary Literals
+            (r'[0-9]+(\.[0-9]*)?([eE][+-]?[0-9]+)?i', Number.Float),
+            (r'\.[0-9]+([eE][+-]?[0-9]+)?i', Number.Float),
+            (r'[0-9]+i', Number.Float),
             # Real Literals
             (r'[0-9]+(\.[0-9]*)?([eE][+-]?[0-9]+)?', Number.Float),
             (r'\.[0-9]+([eE][+-]?[0-9]+)?', Number.Float),
             # Integer Literals
             (r'[0-9]+', Number.Integer),
+            # Regular variable names
+            (r'[A-Za-z]\w*\b', Name),
             # Assignment operators
             (r'<-|(?:\+|-|\.?/|\.?\*|=)?=|~', Operator),
             # Infix, prefix and postfix operators (and = )
-            (r"\+|-|\.?\*|\.?/|\\|'|\^|!=?|<=?|>=?|\|\||&&|%|\?|:", Operator),
+            (r"\+|-|\.?\*|\.?/|\\|'|\.?\^|!=?|<=?|>=?|\|\||&&|%|\?|:|%/%|!", Operator),
             # Block delimiters
             (r'[{}]', Punctuation),
             # Distribution |

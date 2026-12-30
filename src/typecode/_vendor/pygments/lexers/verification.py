@@ -1,16 +1,15 @@
-# -*- coding: utf-8 -*-
 """
     pygments.lexers.verification
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     Lexer for Intermediate Verification Languages (IVLs).
 
-    :copyright: Copyright 2006-2021 by the Pygments team, see AUTHORS.
+    :copyright: Copyright 2006-present by the Pygments team, see AUTHORS.
     :license: BSD, see LICENSE for details.
 """
 
-from typecode._vendor.pygments.lexer import RegexLexer, include, words
-from typecode._vendor.pygments.token import Comment, Operator, Keyword, Name, Number, \
+from pygments.lexer import RegexLexer, include, words
+from pygments.token import Comment, Operator, Keyword, Name, Number, \
     Punctuation, Text, Generic
 
 __all__ = ['BoogieLexer', 'SilverLexer']
@@ -18,13 +17,13 @@ __all__ = ['BoogieLexer', 'SilverLexer']
 
 class BoogieLexer(RegexLexer):
     """
-    For `Boogie <https://boogie.codeplex.com/>`_ source code.
-
-    .. versionadded:: 2.1
+    For Boogie source code.
     """
     name = 'Boogie'
+    url = 'https://github.com/boogie-org/boogie/blob/master/Source/Core/BoogiePL.atg'
     aliases = ['boogie']
     filenames = ['*.bpl']
+    version_added = '2.1'
 
     tokens = {
         'root': [
@@ -37,13 +36,16 @@ class BoogieLexer(RegexLexer):
             (r'/\*', Comment.Multiline, 'comment'),
 
             (words((
-                'axiom', 'break', 'call', 'ensures', 'else', 'exists', 'function',
-                'forall', 'if', 'invariant', 'modifies', 'procedure',  'requires',
-                'then', 'var', 'while'),
+                'action', 'assert', 'asserts', 'assume', 'async', 'atomic',
+                'axiom', 'break', 'call', 'else', 'ensures', 'exists',
+                'false', 'forall', 'free', 'function', 'goto', 'havoc', 'if',
+                'implementation', 'invariant', 'lambda', 'left', 'measure', 'modifies',
+                'old', 'preserves', 'procedure', 'public', 'requires', 'return', 'returns',
+                'right', 'then', 'true', 'type', 'unique', 'var', 'while', 'yield'),
              suffix=r'\b'), Keyword),
             (words(('const',), suffix=r'\b'), Keyword.Reserved),
 
-            (words(('bool', 'int', 'ref'), suffix=r'\b'), Keyword.Type),
+            (words(('bool', 'int', 'real', 'ref'), suffix=r'\b'), Keyword.Type),
             include('numbers'),
             (r"(>=|<=|:=|!=|==>|&&|\|\||[+/\-=>*<\[\]])", Operator),
             (r'\{.*?\}', Generic.Emph), #triggers
@@ -65,13 +67,13 @@ class BoogieLexer(RegexLexer):
 
 class SilverLexer(RegexLexer):
     """
-    For `Silver <https://bitbucket.org/viperproject/silver>`_ source code.
-
-    .. versionadded:: 2.2
+    For Silver source code.
     """
     name = 'Silver'
     aliases = ['silver']
     filenames = ['*.sil', '*.vpr']
+    url = 'https://github.com/viperproject/silver'
+    version_added = '2.2'
 
     tokens = {
         'root': [

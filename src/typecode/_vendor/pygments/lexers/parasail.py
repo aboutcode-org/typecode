@@ -1,18 +1,17 @@
-# -*- coding: utf-8 -*-
 """
     pygments.lexers.parasail
     ~~~~~~~~~~~~~~~~~~~~~~~~
 
     Lexer for ParaSail.
 
-    :copyright: Copyright 2006-2021 by the Pygments team, see AUTHORS.
+    :copyright: Copyright 2006-present by the Pygments team, see AUTHORS.
     :license: BSD, see LICENSE for details.
 """
 
 import re
 
-from typecode._vendor.pygments.lexer import RegexLexer, include
-from typecode._vendor.pygments.token import Text, Comment, Operator, Keyword, Name, String, \
+from pygments.lexer import RegexLexer, include, words
+from pygments.token import Text, Comment, Operator, Keyword, Name, String, \
     Number, Punctuation, Literal
 
 __all__ = ['ParaSailLexer']
@@ -20,15 +19,15 @@ __all__ = ['ParaSailLexer']
 
 class ParaSailLexer(RegexLexer):
     """
-    For `ParaSail <http://www.parasail-lang.org>`_ source code.
-
-    .. versionadded:: 2.1
+    For ParaSail source code.
     """
 
     name = 'ParaSail'
+    url = 'http://www.parasail-lang.org'
     aliases = ['parasail']
     filenames = ['*.psi', '*.psl']
     mimetypes = ['text/x-parasail']
+    version_added = '2.1'
 
     flags = re.MULTILINE
 
@@ -41,13 +40,17 @@ class ParaSailLexer(RegexLexer):
              r'(is|not)\s+null)\b',
              Operator.Word),
             # Keywords
-            (r'\b(abs|abstract|all|block|class|concurrent|const|continue|'
-             r'each|end|exit|extends|exports|forward|func|global|implements|'
-             r'import|in|interface|is|lambda|locked|new|not|null|of|op|'
-             r'optional|private|queued|ref|return|reverse|separate|some|'
-             r'type|until|var|with|'
-             # Control flow
-             r'if|then|else|elsif|case|for|while|loop)\b',
+            (words(('abs', 'abstract', 'all', 'block', 'class', 'concurrent',
+                    'const', 'continue', 'each', 'end', 'exit',
+                    'extends', 'exports', 'forward', 'func',
+                    'global', 'implements', 'import', 'in',
+                    'interface', 'is', 'lambda', 'locked',
+                    'new', 'not', 'null', 'of', 'op',
+                    'optional', 'private', 'queued', 'ref',
+                    'return', 'reverse', 'separate', 'some',
+                    'type', 'until', 'var', 'with', 'if',
+                    'then', 'else', 'elsif', 'case', 'for',
+                    'while', 'loop'), prefix=r'\b', suffix=r'\b'),
              Keyword.Reserved),
             (r'(abstract\s+)?(interface|class|op|func|type)',
              Keyword.Declaration),
