@@ -1,11 +1,12 @@
-# -*- coding: utf-8 -*-
 """
     pygments.lexers._mysql_builtins
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     Self-updating data files for the MySQL lexer.
 
-    :copyright: Copyright 2020 by the Pygments team, see AUTHORS.
+    Run with `python -I` to update.
+
+    :copyright: Copyright 2006-present by the Pygments team, see AUTHORS.
     :license: BSD, see LICENSE for details.
 """
 
@@ -30,6 +31,12 @@ MYSQL_CONSTANTS = (
 #
 # This list is also used to strip data types out of the list of
 # MySQL keywords, which is automatically updated later in the file.
+#
+# For future updates, these pages may be helpful references
+# when looking for additional data types and aliases:
+#
+# https://dev.mysql.com/doc/refman/9.4/en/data-types.html
+# https://dev.mysql.com/doc/refman/9.4/en/other-vendor-data-types.html
 #
 MYSQL_DATATYPES = (
     # Numeric data types
@@ -70,6 +77,7 @@ MYSQL_DATATYPES = (
     # String data types
     'binary',
     'blob',
+    'byte',
     'char',
     'enum',
     'long',
@@ -133,6 +141,7 @@ MYSQL_FUNCTIONS = (
     'can_access_routine',
     'can_access_table',
     'can_access_trigger',
+    'can_access_user',
     'can_access_view',
     'cast',
     'ceil',
@@ -165,6 +174,7 @@ MYSQL_FUNCTIONS = (
     'dayofyear',
     'degrees',
     'elt',
+    'etag',
     'exp',
     'export_set',
     'extract',
@@ -178,12 +188,15 @@ MYSQL_FUNCTIONS = (
     'from_base64',
     'from_days',
     'from_unixtime',
+    'from_vector',
     'get_dd_column_privileges',
     'get_dd_create_options',
     'get_dd_index_private_data',
     'get_dd_index_sub_part_length',
     'get_dd_property_key_value',
+    'get_dd_schema_options',
     'get_dd_tablespace_private_data',
+    'get_jdv_property_key_value',
     'get_lock',
     'greatest',
     'group_concat',
@@ -235,6 +248,7 @@ MYSQL_FUNCTIONS = (
     'internal_tablespace_type',
     'internal_tablespace_version',
     'internal_update_time',
+    'internal_use_terminology_previous',
     'is_free_lock',
     'is_ipv4',
     'is_ipv4_compat',
@@ -251,6 +265,7 @@ MYSQL_FUNCTIONS = (
     'json_contains',
     'json_contains_path',
     'json_depth',
+    'json_duality_object',
     'json_extract',
     'json_insert',
     'json_keys',
@@ -347,6 +362,7 @@ MYSQL_FUNCTIONS = (
     'sin',
     'sleep',
     'soundex',
+    'source_pos_wait',
     'space',
     'sqrt',
     'st_area',
@@ -358,6 +374,7 @@ MYSQL_FUNCTIONS = (
     'st_buffer',
     'st_buffer_strategy',
     'st_centroid',
+    'st_collect',
     'st_contains',
     'st_convexhull',
     'st_crosses',
@@ -370,6 +387,7 @@ MYSQL_FUNCTIONS = (
     'st_envelope',
     'st_equals',
     'st_exteriorring',
+    'st_frechetdistance',
     'st_geohash',
     'st_geomcollfromtext',
     'st_geomcollfromtxt',
@@ -383,6 +401,7 @@ MYSQL_FUNCTIONS = (
     'st_geomfromgeojson',
     'st_geomfromtext',
     'st_geomfromwkb',
+    'st_hausdorffdistance',
     'st_interiorringn',
     'st_intersection',
     'st_intersects',
@@ -395,6 +414,8 @@ MYSQL_FUNCTIONS = (
     'st_length',
     'st_linefromtext',
     'st_linefromwkb',
+    'st_lineinterpolatepoint',
+    'st_lineinterpolatepoints',
     'st_linestringfromtext',
     'st_linestringfromwkb',
     'st_longfromgeohash',
@@ -417,6 +438,7 @@ MYSQL_FUNCTIONS = (
     'st_numinteriorrings',
     'st_numpoints',
     'st_overlaps',
+    'st_pointatdistance',
     'st_pointfromgeohash',
     'st_pointfromtext',
     'st_pointfromwkb',
@@ -445,6 +467,7 @@ MYSQL_FUNCTIONS = (
     'stddev_samp',
     'str_to_date',
     'strcmp',
+    'string_to_vector',
     'subdate',
     'substr',
     'substring',
@@ -460,6 +483,7 @@ MYSQL_FUNCTIONS = (
     'to_base64',
     'to_days',
     'to_seconds',
+    'to_vector',
     'trim',
     'ucase',
     'uncompress',
@@ -475,6 +499,8 @@ MYSQL_FUNCTIONS = (
     'var_pop',
     'var_samp',
     'variance',
+    'vector_dim',
+    'vector_to_string',
     'version',
     'wait_for_executed_gtid_set',
     'wait_until_sql_thread_after_gtids',
@@ -487,6 +513,7 @@ MYSQL_FUNCTIONS = (
 MYSQL_OPTIMIZER_HINTS = (
     'bka',
     'bnl',
+    'derived_condition_pushdown',
     'dupsweedout',
     'firstmatch',
     'group_index',
@@ -506,6 +533,7 @@ MYSQL_OPTIMIZER_HINTS = (
     'mrr',
     'no_bka',
     'no_bnl',
+    'no_derived_condition_pushdown',
     'no_group_index',
     'no_hash_join',
     'no_icp',
@@ -529,6 +557,7 @@ MYSQL_OPTIMIZER_HINTS = (
 
 
 MYSQL_KEYWORDS = (
+    'absent',
     'accessible',
     'account',
     'action',
@@ -540,6 +569,7 @@ MYSQL_KEYWORDS = (
     'aggregate',
     'algorithm',
     'all',
+    'allow_missing_files',
     'alter',
     'always',
     'analyze',
@@ -550,23 +580,29 @@ MYSQL_KEYWORDS = (
     'asc',
     'ascii',
     'asensitive',
+    'assign_gtids_to_anonymous_transactions',
     'at',
     'attribute',
+    'authentication',
+    'auto',
     'auto_increment',
+    'auto_refresh',
+    'auto_refresh_source',
     'autoextend_size',
     'avg',
     'avg_row_length',
     'backup',
     'before',
     'begin',
+    'bernoulli',
     'between',
     'binlog',
     'block',
     'both',
     'btree',
     'buckets',
+    'bulk',
     'by',
-    'byte',
     'cache',
     'call',
     'cascade',
@@ -574,6 +610,7 @@ MYSQL_KEYWORDS = (
     'case',
     'catalog_name',
     'chain',
+    'challenge_response',
     'change',
     'changed',
     'channel',
@@ -660,6 +697,7 @@ MYSQL_KEYWORDS = (
     'do',
     'drop',
     'dual',
+    'duality',
     'dumpfile',
     'duplicate',
     'dynamic',
@@ -695,6 +733,9 @@ MYSQL_KEYWORDS = (
     'export',
     'extended',
     'extent_size',
+    'external',
+    'external_format',
+    'factor',
     'failed_login_attempts',
     'false',
     'fast',
@@ -703,7 +744,13 @@ MYSQL_KEYWORDS = (
     'fields',
     'file',
     'file_block_size',
+    'file_format',
+    'file_name',
+    'file_pattern',
+    'file_prefix',
+    'files',
     'filter',
+    'finish',
     'first',
     'first_value',
     'flush',
@@ -719,11 +766,13 @@ MYSQL_KEYWORDS = (
     'fulltext',
     'function',
     'general',
+    'generate',
     'generated',
     'geomcollection',
     'get',
     'get_format',
     'get_master_public_key',
+    'get_source_public_key',
     'global',
     'grant',
     'grants',
@@ -731,9 +780,12 @@ MYSQL_KEYWORDS = (
     'group_replication',
     'grouping',
     'groups',
+    'gtid_only',
+    'gtids',
     'handler',
     'hash',
     'having',
+    'header',
     'help',
     'high_priority',
     'histogram',
@@ -754,7 +806,9 @@ MYSQL_KEYWORDS = (
     'index',
     'indexes',
     'infile',
+    'initial',
     'initial_size',
+    'initiate',
     'inner',
     'inout',
     'insensitive',
@@ -762,6 +816,7 @@ MYSQL_KEYWORDS = (
     'insert_method',
     'install',
     'instance',
+    'intersect',
     'interval',
     'into',
     'invisible',
@@ -780,6 +835,7 @@ MYSQL_KEYWORDS = (
     'json_value',
     'key',
     'key_block_size',
+    'keyring',
     'keys',
     'kill',
     'lag',
@@ -794,6 +850,7 @@ MYSQL_KEYWORDS = (
     'left',
     'less',
     'level',
+    'library',
     'like',
     'limit',
     'linear',
@@ -806,10 +863,12 @@ MYSQL_KEYWORDS = (
     'lock',
     'locked',
     'locks',
+    'log',
     'logfile',
     'logs',
     'loop',
     'low_priority',
+    'manual',
     'master',
     'master_auto_position',
     'master_bind',
@@ -824,7 +883,6 @@ MYSQL_KEYWORDS = (
     'master_port',
     'master_public_key_path',
     'master_retry_count',
-    'master_server_id',
     'master_ssl',
     'master_ssl_ca',
     'master_ssl_capath',
@@ -913,6 +971,9 @@ MYSQL_KEYWORDS = (
     'owner',
     'pack_keys',
     'page',
+    'parallel',
+    'parameters',
+    'parse_tree',
     'parser',
     'partial',
     'partition',
@@ -944,6 +1005,7 @@ MYSQL_KEYWORDS = (
     'profiles',
     'proxy',
     'purge',
+    'qualify',
     'quarter',
     'query',
     'quick',
@@ -962,6 +1024,8 @@ MYSQL_KEYWORDS = (
     'reference',
     'references',
     'regexp',
+    'registration',
+    'relational',
     'relay',
     'relay_log_file',
     'relay_log_pos',
@@ -976,6 +1040,8 @@ MYSQL_KEYWORDS = (
     'repeat',
     'repeatable',
     'replace',
+    'replica',
+    'replicas',
     'replicate_do_db',
     'replicate_do_table',
     'replicate_ignore_db',
@@ -1016,6 +1082,7 @@ MYSQL_KEYWORDS = (
     'row_number',
     'rows',
     'rtree',
+    's3',
     'savepoint',
     'schedule',
     'schema',
@@ -1050,6 +1117,33 @@ MYSQL_KEYWORDS = (
     'soname',
     'sounds',
     'source',
+    'source_auto_position',
+    'source_bind',
+    'source_compression_algorithms',
+    'source_connect_retry',
+    'source_connection_auto_failover',
+    'source_delay',
+    'source_heartbeat_period',
+    'source_host',
+    'source_log_file',
+    'source_log_pos',
+    'source_password',
+    'source_port',
+    'source_public_key_path',
+    'source_retry_count',
+    'source_ssl',
+    'source_ssl_ca',
+    'source_ssl_capath',
+    'source_ssl_cert',
+    'source_ssl_cipher',
+    'source_ssl_crl',
+    'source_ssl_crlpath',
+    'source_ssl_key',
+    'source_ssl_verify_server_cert',
+    'source_tls_ciphersuites',
+    'source_tls_version',
+    'source_user',
+    'source_zstd_compression_level',
     'spatial',
     'specific',
     'sql',
@@ -1088,6 +1182,7 @@ MYSQL_KEYWORDS = (
     'stored',
     'straight_join',
     'stream',
+    'strict_load',
     'string',
     'subclass_origin',
     'subject',
@@ -1102,6 +1197,7 @@ MYSQL_KEYWORDS = (
     'table_checksum',
     'table_name',
     'tables',
+    'tablesample',
     'tablespace',
     'temporary',
     'temptable',
@@ -1134,10 +1230,13 @@ MYSQL_KEYWORDS = (
     'unique',
     'unknown',
     'unlock',
+    'unregister',
     'unsigned',
     'until',
     'update',
     'upgrade',
+    'uri',
+    'url',
     'usage',
     'use',
     'use_frm',
@@ -1152,6 +1251,8 @@ MYSQL_KEYWORDS = (
     'values',
     'variables',
     'vcpu',
+    'vector',
+    'verify_key_constraints',
     'view',
     'virtual',
     'visible',
@@ -1175,6 +1276,7 @@ MYSQL_KEYWORDS = (
     'xor',
     'year_month',
     'zerofill',
+    'zone',
 )
 
 
@@ -1182,10 +1284,10 @@ if __name__ == '__main__':  # pragma: no cover
     import re
     from urllib.request import urlopen
 
-    from typecode._vendor.pygments.util import format_lines
+    from pygments.util import format_lines
 
     # MySQL source code
-    SOURCE_URL = 'https://github.com/mysql/mysql-server/raw/8.0'
+    SOURCE_URL = 'https://github.com/mysql/mysql-server/raw/trunk'
     LEX_URL = SOURCE_URL + '/sql/lex.h'
     ITEM_CREATE_URL = SOURCE_URL + '/sql/item_create.cc'
 
@@ -1264,19 +1366,19 @@ if __name__ == '__main__':  # pragma: no cover
     def update_content(field_name, content):
         """Overwrite this file with content parsed from MySQL's source code."""
 
-        with open(__file__) as f:
+        with open(__file__, encoding="utf-8") as f:
             data = f.read()
 
         # Line to start/end inserting
-        re_match = re.compile(r'^%s\s*=\s*\($.*?^\s*\)$' % field_name, re.M | re.S)
+        re_match = re.compile(rf'^{field_name}\s*=\s*\($.*?^\s*\)$', re.M | re.S)
         m = re_match.search(data)
         if not m:
-            raise ValueError('Could not find an existing definition for %s' % field_name)
+            raise ValueError(f'Could not find an existing definition for {field_name}')
 
         new_block = format_lines(field_name, content)
         data = data[:m.start()] + new_block + data[m.end():]
 
-        with open(__file__, 'w', newline='\n') as f:
+        with open(__file__, 'w', encoding='utf-8', newline='\n') as f:
             f.write(data)
 
     update_myself()

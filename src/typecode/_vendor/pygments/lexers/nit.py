@@ -1,16 +1,15 @@
-# -*- coding: utf-8 -*-
 """
     pygments.lexers.nit
     ~~~~~~~~~~~~~~~~~~~
 
     Lexer for the Nit language.
 
-    :copyright: Copyright 2006-2021 by the Pygments team, see AUTHORS.
+    :copyright: Copyright 2006-present by the Pygments team, see AUTHORS.
     :license: BSD, see LICENSE for details.
 """
 
-from typecode._vendor.pygments.lexer import RegexLexer, words
-from typecode._vendor.pygments.token import Text, Comment, Operator, Keyword, Name, String, \
+from pygments.lexer import RegexLexer, words
+from pygments.token import Text, Comment, Operator, Keyword, Name, String, \
     Number, Punctuation
 
 __all__ = ['NitLexer']
@@ -18,14 +17,14 @@ __all__ = ['NitLexer']
 
 class NitLexer(RegexLexer):
     """
-    For `nit <http://nitlanguage.org>`_ source.
-
-    .. versionadded:: 2.0
+    For nit source.
     """
 
     name = 'Nit'
+    url = 'http://nitlanguage.org'
     aliases = ['nit']
     filenames = ['*.nit']
+    version_added = '2.0'
     tokens = {
         'root': [
             (r'#.*?$', Comment.Single),
@@ -53,7 +52,7 @@ class NitLexer(RegexLexer):
             (r'(\'[^\'\\]\')|(\'\\.\')', String.Char),
             (r'[0-9]+', Number.Integer),
             (r'[0-9]*.[0-9]+', Number.Float),
-            (r'0(x|X)[0-9A-Fa-f]+', Number.Hex),
+            (r'0[xX][0-9A-Fa-f]+', Number.Hex),
             (r'[a-z]\w*', Name),
             (r'_\w+', Name.Variable.Instance),
             (r'==|!=|<==>|>=|>>|>|<=|<<|<|\+|-|=|/|\*|%|\+=|-=|!|@', Operator),

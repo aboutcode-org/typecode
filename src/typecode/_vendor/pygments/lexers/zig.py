@@ -1,16 +1,15 @@
-# -*- coding: utf-8 -*-
 """
     pygments.lexers.zig
     ~~~~~~~~~~~~~~~~~~~
 
     Lexers for Zig.
 
-    :copyright: Copyright 2006-2021 by the Pygments team, see AUTHORS.
+    :copyright: Copyright 2006-present by the Pygments team, see AUTHORS.
     :license: BSD, see LICENSE for details.
 """
 
-from typecode._vendor.pygments.lexer import RegexLexer, words
-from typecode._vendor.pygments.token import Comment, Operator, Keyword, Name, String, \
+from pygments.lexer import RegexLexer, words
+from pygments.token import Comment, Operator, Keyword, Name, String, \
     Number, Punctuation, Whitespace
 
 __all__ = ['ZigLexer']
@@ -18,20 +17,22 @@ __all__ = ['ZigLexer']
 
 class ZigLexer(RegexLexer):
     """
-    For `Zig <http://www.ziglang.org>`_ source code.
+    Lexer for the Zig language.
 
     grammar: https://ziglang.org/documentation/master/#Grammar
     """
     name = 'Zig'
+    url = 'http://ziglang.org'
     aliases = ['zig']
     filenames = ['*.zig']
     mimetypes = ['text/zig']
+    version_added = ''
 
     type_keywords = (
         words(('bool', 'f16', 'f32', 'f64', 'f128', 'void', 'noreturn', 'type',
                'anyerror', 'promise', 'i0', 'u0', 'isize',  'usize', 'comptime_int',
                'comptime_float', 'c_short', 'c_ushort', 'c_int', 'c_uint', 'c_long',
-               'c_ulong', 'c_longlong', 'c_ulonglong', 'c_longdouble', 'c_void'
+               'c_ulong', 'c_longlong', 'c_ulonglong', 'c_longdouble', 'c_void',
                'i8', 'u8', 'i16', 'u16', 'i32', 'u32', 'i64', 'u64', 'i128',
                'u128'), suffix=r'\b'),
         Keyword.Type)

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
     pygments.formatters.terminal256
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -11,24 +10,22 @@
 
     Formatter version 1.
 
-    :copyright: Copyright 2006-2021 by the Pygments team, see AUTHORS.
+    :copyright: Copyright 2006-present by the Pygments team, see AUTHORS.
     :license: BSD, see LICENSE for details.
 """
 
 # TODO:
 #  - Options to map style's bold/underline/italic/border attributes
-#    to some ANSI attrbutes (something like 'italic=underline')
+#    to some ANSI attributes (something like 'italic=underline')
 #  - An option to output "style RGB to xterm RGB/index" conversion table
 #  - An option to indicate that we are running in "reverse background"
 #    xterm. This means that default colors are white-on-black, not
 #    black-on-while, so colors like "white background" need to be converted
 #    to "white background, black foreground", etc...
 
-import sys
-
-from typecode._vendor.pygments.formatter import Formatter
-from typecode._vendor.pygments.console import codes
-from typecode._vendor.pygments.style import ansicolors
+from pygments.formatter import Formatter
+from pygments.console import codes
+from pygments.style import ansicolors
 
 
 __all__ = ['Terminal256Formatter', 'TerminalTrueColorFormatter']
@@ -126,6 +123,10 @@ class Terminal256Formatter(Formatter):
     `style`
         The style to use, can be a string or a Style subclass (default:
         ``'default'``).
+
+    `linenos`
+        Set to ``True`` to have line numbers on the terminal output as well
+        (default: ``False`` = no line numbers).
     """
     name = 'Terminal256'
     aliases = ['terminal256', 'console256', '256']
@@ -144,6 +145,9 @@ class Terminal256Formatter(Formatter):
 
         self._build_color_table()  # build an RGB-to-256 color conversion table
         self._setup_styles()  # convert selected style's colors to term. colors
+
+        self.linenos = options.get('linenos', False)
+        self._lineno = 0
 
     def _build_color_table(self):
         # colors 0..15: 16 basic colors
@@ -165,19 +169,19 @@ class Terminal256Formatter(Formatter):
         self.xterm_colors.append((0x00, 0xff, 0xff))  # 14
         self.xterm_colors.append((0xff, 0xff, 0xff))  # 15
 
-        # colors 16..232: the 6x6x6 color cube
+        # colors 16..231: the 6x6x6 color cube
 
         valuerange = (0x00, 0x5f, 0x87, 0xaf, 0xd7, 0xff)
 
-        for i in range(217):
+        for i in range(216):
             r = valuerange[(i // 36) % 6]
             g = valuerange[(i // 6) % 6]
             b = valuerange[i % 6]
             self.xterm_colors.append((r, g, b))
 
-        # colors 233..253: grayscale
+        # colors 232..255: grayscale
 
-        for i in range(1, 22):
+        for i in range(24):
             v = 8 + i * 10
             self.xterm_colors.append((v, v, v))
 
@@ -185,7 +189,7 @@ class Terminal256Formatter(Formatter):
         distance = 257*257*3  # "infinity" (>distance from #000000 to #ffffff)
         match = 0
 
-        for i in range(0, 254):
+        for i in range(0, 256):
             values = self.xterm_colors[i]
 
             rd = r - values[0]
@@ -238,10 +242,17 @@ class Terminal256Formatter(Formatter):
             self.style_string[str(ttype)] = (escape.color_string(),
                                              escape.reset_string())
 
+    def _write_lineno(self, outfile):
+        self._lineno += 1
+        outfile.write("%s%04d: " % (self._lineno != 1 and '\n' or '', self._lineno))
+
     def format(self, tokensource, outfile):
         return Formatter.format(self, tokensource, outfile)
 
     def format_unencoded(self, tokensource, outfile):
+        if self.linenos:
+            self._write_lineno(outfile)
+
         for ttype, value in tokensource:
             not_found = True
             while ttype and not_found:
@@ -255,7 +266,11 @@ class Terminal256Formatter(Formatter):
                     for line in spl[:-1]:
                         if line:
                             outfile.write(on + line + off)
-                        outfile.write('\n')
+                        if self.linenos:
+                            self._write_lineno(outfile)
+                        else:
+                            outfile.write('\n')
+
                     if spl[-1]:
                         outfile.write(on + spl[-1] + off)
 
@@ -264,11 +279,15 @@ class Terminal256Formatter(Formatter):
 
                 except KeyError:
                     # ottype = ttype
-                    ttype = ttype[:-1]
+                    ttype = ttype.parent
                     # outfile.write( '!' + str(ottype) + '->' + str(ttype) + '!' )
 
             if not_found:
                 outfile.write(value)
+
+        if self.linenos:
+            outfile.write("\n")
+
 
 
 class TerminalTrueColorFormatter(Terminal256Formatter):
